@@ -94,6 +94,10 @@ using (var scope = app.Services.CreateScope())
     {
         adminUser = new ApplicationUser { UserName = adminUsername }; 
         var result = await userManager.CreateAsync(adminUser, adminPassword);
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException("Could not create admin user. Reasons: " + string.Join(" ", result.Errors.Select(e => e.Description)));
+        }
     }
    
     if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
