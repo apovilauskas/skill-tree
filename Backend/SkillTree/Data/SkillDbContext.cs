@@ -9,7 +9,6 @@ public class SkillDbContext : IdentityDbContext<ApplicationUser>
 {
     public SkillDbContext(DbContextOptions<SkillDbContext> options) : base(options)
     {
-        
     }
     
     public DbSet<Skill> Skills  => Set<Skill>();
