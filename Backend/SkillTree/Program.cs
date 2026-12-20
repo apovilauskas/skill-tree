@@ -86,17 +86,19 @@ using (var scope = app.Services.CreateScope())
     }
 
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-    var adminEmail = builder.Configuration["AdminSeed:Username"];
+    var adminUsername = builder.Configuration["AdminSeed:Username"];
     var adminPassword = builder.Configuration["AdminSeed:Password"];
 
-    if (await userManager.FindByNameAsync(adminEmail) == null)
+    var adminUser = await userManager.FindByNameAsync(adminUsername);
+    if (adminUser == null)
     {
-        var adminUser = new ApplicationUser { UserName = adminEmail };
+        adminUser = new ApplicationUser { UserName = adminUsername }; 
         var result = await userManager.CreateAsync(adminUser, adminPassword);
-        if (result.Succeeded)
-        {
-            await userManager.AddToRoleAsync(adminUser, "Admin");
-        }
+    }
+   
+    if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
+    {
+        await userManager.AddToRoleAsync(adminUser, "Admin");
     }
 }
 
